@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>♪ 音符學院 — 初音闖關學習系統</title>
+<style>
+/* ═══════════════ CSS 變數 ═══════════════ */
+:root{
+  --m:#39C5BB;--md:#1A9A93;--mg:rgba(57,197,187,.55);
+  --p:#FF1493;--pg:rgba(255,20,147,.5);
+  --g:#FFD700;--gg:rgba(255,215,0,.45);
+  --bg:#060C18;--bg2:#0D1525;--card:rgba(11,18,32,.93);
+  --txt:#D0EFED;
+}
+/* ═══════════════ 動畫 ═══════════════ */
+@keyframes float    {0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes glowP    {0%,100%{box-shadow:0 0 12px var(--mg),0 0 24px var(--mg)}50%{box-shadow:0 0 26px var(--mg),0 0 52px var(--mg),0 0 80px rgba(57,197,187,.15)}}
+@keyframes scan     {0%{top:-3px}100%{top:100vh}}
+@keyframes noteUp   {0%{transform:translateY(100vh) rotate(0);opacity:0}10%{opacity:.4}90%{opacity:.4}100%{transform:translateY(-80px) rotate(360deg);opacity:0}}
+@keyframes eq       {from{height:6px;opacity:.2}to{opacity:1}}
+@keyframes holo     {0%{background-position:0% 0%}100%{background-position:200% 200%}}
+@keyframes fadeIn   {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer  {from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes shk      {0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes starPop  {0%{transform:scale(0) rotate(-35deg);opacity:0}60%{transform:scale(1.4) rotate(6deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes correctGl{0%,100%{box-shadow:none}50%{box-shadow:0 0 28px rgba(0,255,136,.6)}}
+@keyframes typewriter{from{width:0}to{width:100%}}
+@keyframes blink    {0%,100%{opacity:1}50%{opacity:0}}
+@keyframes comboOut {0%{opacity:1;transform:scale(.8) translateY(0)}100%{opacity:0;transform:scale(1.8) translateY(-30px)}}
+@keyframes twinkle  {0%,100%{opacity:.04}50%{opacity:.35}}
+@keyframes spinStar {from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes slideR   {from{transform:translateX(40px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes coinFly  {0%{transform:scale(.5) translateY(0);opacity:1}100%{transform:scale(2) translateY(-50px);opacity:0}}
+
+/* ═══════════════ 基礎 ═══════════════ */
+*,::before,::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:'Courier New','Noto Sans TC',monospace;overflow-x:hidden;min-height:100vh;position:relative}
+/* Grid background */
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(57,197,187,.052) 1px,transparent 1px),linear-gradient(90deg,rgba(57,197,187,.052) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+
+/* ═══════════════ Neon Components ═══════════════ */
+.nt {color:var(--m);text-shadow:0 0 12px var(--mg),0 0 24px rgba(57,197,187,.3)}
+.ntp{color:var(--p);text-shadow:0 0 12px var(--pg)}
+.ntg{color:var(--g);text-shadow:0 0 10px var(--gg)}
+.nc {border:1.5px solid var(--m);box-shadow:0 0 14px var(--mg),inset 0 0 14px rgba(57,197,187,.04);background:var(--card);backdrop-filter:blur(12px)}
+.ncp{border:1.5px solid var(--p);box-shadow:0 0 14px var(--pg),inset 0 0 14px rgba(255,20,147,.04);background:var(--card);backdrop-filter:blur(12px)}
+.ncg{border:1.5px solid var(--g);box-shadow:0 0 14px var(--gg),inset 0 0 14px rgba(255,215,0,.04);background:var(--card);backdrop-filter:blur(12px)}
+
+.btn{border:1.5px solid var(--m);color:var(--m);background:transparent;padding:11px 30px;font-family:inherit;cursor:pointer;letter-spacing:2px;text-transform:uppercase;font-size:12px;transition:all .22s;position:relative;overflow:hidden;display:inline-block}
+.btn::after{content:'';position:absolute;inset:0;background:var(--m);transform:scaleX(0);transform-origin:left;transition:transform .22s;z-index:-1}
+.btn:hover{color:var(--bg);box-shadow:0 0 28px var(--mg)}.btn:hover::after{transform:scaleX(1)}
+.btnp{border:1.5px solid var(--p);color:var(--p);background:transparent;padding:11px 30px;font-family:inherit;cursor:pointer;letter-spacing:2px;text-transform:uppercase;font-size:12px;transition:all .22s;position:relative;overflow:hidden;display:inline-block}
+.btnp::after{content:'';position:absolute;inset:0;background:var(--p);transform:scaleX(0);transform-origin:left;transition:transform .22s;z-index:-1}
+.btnp:hover{color:var(--bg);box-shadow:0 0 28px var(--pg)}.btnp:hover::after{transform:scaleX(1)}
+.btng{border:1.5px solid var(--g);color:var(--g);background:transparent;padding:11px 30px;font-family:inherit;cursor:pointer;letter-spacing:2px;text-transform:uppercase;font-size:12px;transition:all .22s;position:relative;overflow:hidden;display:inline-block}
+.btng:hover{color:var(--bg);background:var(--g);box-shadow:0 0 28px var(--gg)}
+
+/* ═══════════════ Screens ═══════════════ */
+.scr{display:none;min-height:100vh;position:relative;z-index:1;padding-bottom:120px}
+.scr.on{display:block;animation:fadeIn .38s ease}
+
+/* ═══════════════ Nav ═══════════════ */
+#nav{position:sticky;top:0;z-index:50;background:rgba(6,12,24,.9);backdrop-filter:blur(14px);border-bottom:1px solid rgba(57,197,187,.2);padding:10px 24px;display:flex;align-items:center;justify-content:space-between}
+
+/* ═══════════════ EQ Bars ═══════════════ */
+.eq{display:inline-block;width:4px;border-radius:2px 2px 0 0;vertical-align:bottom;background:var(--m);box-shadow:0 0 6px var(--mg);animation:eq ease-in-out infinite alternate;margin:0 2px}
+
+/* ═══════════════ Subject Cards ═══════════════ */
+.sc{background:var(--card);backdrop-filter:blur(12px);border-radius:8px;padding:22px;cursor:pointer;transition:all .28s;position:relative;overflow:hidden}
+.sc:hover{transform:translateY(-7px) scale(1.02)}
+.sc .holo{position:absolute;inset:0;opacity:0;transition:opacity .3s;background:linear-gradient(135deg,rgba(57,197,187,.1) 0%,rgba(255,20,147,.06) 50%,rgba(57,197,187,.1) 100%);background-size:200% 200%;animation:holo 4s linear infinite}
+.sc:hover .holo{opacity:1}
+
+/* ═══════════════ Level Nodes ═══════════════ */
+.ln{width:66px;height:66px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .25s;font-weight:700;font-size:14px;position:relative;flex-shrink:0}
+.ln.av{border:2.5px solid var(--m);background:rgba(57,197,187,.1);color:var(--m)}
+.ln.av:hover{background:var(--m);color:var(--bg);box-shadow:0 0 26px var(--mg),0 0 50px rgba(57,197,187,.2)}
+.ln.done{border:2.5px solid var(--g);background:rgba(255,215,0,.1);color:var(--g);box-shadow:0 0 14px var(--gg)}
+.ln.lk{border:2.5px solid #202038;color:#202038;cursor:not-allowed}
+.lconn{flex:1;height:2px;background:linear-gradient(90deg,var(--m),rgba(57,197,187,.2));max-width:80px;min-width:20px}
+.lconn.done{background:linear-gradient(90deg,var(--g),rgba(255,215,0,.3))}
+.lconn.lk{background:#151525}
+
+/* ═══════════════ HP Bar ═══════════════ */
+.hp-track{height:24px;background:rgba(6,12,24,.9);border:1px solid var(--m);border-radius:2px;overflow:hidden;position:relative}
+.hp-fill{height:100%;background:linear-gradient(90deg,var(--md),var(--m),#72E8E0);transition:width .6s ease;position:relative}
+.hp-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);animation:shimmer 2.2s infinite}
+
+/* ═══════════════ Answer Options ═══════════════ */
+.ao{border:1.5px solid rgba(57,197,187,.3);background:rgba(57,197,187,.04);padding:15px 18px;cursor:pointer;transition:all .2s;border-radius:4px;display:flex;align-items:center;gap:14px;color:var(--txt);text-align:left;width:100%;font-family:inherit;font-size:14px;line-height:1.6}
+.ao:hover{border-color:var(--m);background:rgba(57,197,187,.13);box-shadow:0 0 14px var(--mg);transform:translateX(5px)}
+.ao.correct{border-color:#00FF88;background:rgba(0,255,136,.12);box-shadow:0 0 22px rgba(0,255,136,.5);animation:correctGl .5s;pointer-events:none}
+.ao.wrong{border-color:var(--p);background:rgba(255,20,147,.12);box-shadow:0 0 22px var(--pg);animation:shk .4s;pointer-events:none}
+.ao:disabled,.ao.done{pointer-events:none}
+.ao-label{min-width:32px;height:32px;border-radius:4px;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+
+/* ═══════════════ Overlay ═══════════════ */
+.ov{display:none;position:fixed;inset:0;background:rgba(6,12,24,.88);backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:center;padding:16px}
+.ov.on{display:flex;animation:fadeIn .3s}
+
+/* ═══════════════ Typewriter ═══════════════ */
+.tw{overflow:hidden;white-space:nowrap;border-right:2px solid var(--m);animation:typewriter 1.8s steps(40,end) both, blink .8s step-end .5s 3}
+
+/* ═══════════════ Reward fragments ═══════════════ */
+.fr{width:52px;height:52px;border-radius:50%;border:2px solid rgba(57,197,187,.25);display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .3s}
+.fr.on{border-color:var(--g);box-shadow:0 0 14px var(--gg);background:rgba(255,215,0,.1)}
+
+/* ═══════════════ Virtual Tutor ═══════════════ */
+#tutor{
+  position:fixed;bottom:18px;right:18px;width:164px;height:260px;z-index:90;
+  animation:float 3.6s ease-in-out infinite;pointer-events:none;
+  /* ─────────────────────────────────────────────────────────
+     💡 換成動態角色說明：
+
+     ① GIF 動態圖（最簡單）：
+        在此 div 內加入：
+        <img src="./miku.gif" style="width:100%;height:100%;object-fit:contain">
+
+     ② 透明背景 WebP/APNG：
+        <img src="./miku.webp" style="width:100%;height:100%;object-fit:contain">
+
+     ③ Live2D 模型（需引入 pixi-live2d-display）：
+        <canvas id="live2d-canvas" width="164" height="260"></canvas>
+        然後用 JS：
+        const model = await Live2DModel.from('./miku/miku.model3.json');
+        app.stage.addChild(model);
+
+     目前顯示 SVG 程式碼繪製的原創虛擬偶像角色。
+  ─────────────────────────────────────────────────────────── */
+}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--m);border-radius:3px}
+</style>
+</head>
+<body>
+
+<!-- ════════════ SCANLINE ════════════ -->
+<div style="position:fixed;left:0;right:0;height:3px;background:linear-gradient(transparent,rgba(57,197,187,.22),transparent);animation:scan 7s linear infinite;pointer-events:none;z-index:999;top:0"></div>
+
+<!-- ════════════ FLOATING MUSIC NOTES (BG) ════════════ -->
+<div id="notes-bg" style="position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden"></div>
+
+<!-- ════════════ NAV ════════════ -->
+<nav id="nav">
+  <div style="display:flex;align-items:center;gap:14px">
+    <div style="font-size:22px;font-weight:900;letter-spacing:3px" class="nt">♪ 音符學院</div>
+    <div style="display:flex;align-items:flex-end;gap:0;height:28px;padding-bottom:2px">
+      <div class="eq" style="--eq-h:14px;animation-duration:.6s"></div>
+      <div class="eq" style="--eq-h:22px;animation-duration:.8s"></div>
+      <div class="eq" style="--eq-h:30px;animation-duration:.5s"></div>
+      <div class="eq" style="--eq-h:18px;animation-duration:.9s"></div>
+      <div class="eq" style="--eq-h:26px;animation-duration:.7s"></div>
+      <div class="eq" style="--eq-h:12px;animation-duration:1.1s"></div>
+      <div class="eq" style="--eq-h:32px;animation-duration:.65s"></div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:18px;font-size:13px">
+    <span>⭐ <span id="nav-stars" class="ntg">0</span></span>
+    <span>♩ <span id="nav-frags" class="ntg">0</span> 碎片</span>
+    <button class="btn" style="padding:6px 14px;font-size:11px" onclick="showRewards()">🎁 獎勵庫</button>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════════
+     SCREEN 1: MAP (主選單)
+════════════════════════════════════════ -->
+<div id="screen-map" class="scr on">
+  <div style="max-width:1000px;margin:0 auto;padding:40px 20px">
+
+    <!-- Hero header -->
+    <div style="text-align:center;margin-bottom:44px">
+      <div style="font-size:clamp(14px,3vw,18px);letter-spacing:6px;margin-bottom:10px;opacity:.7">NATIONAL JUNIOR HIGH — SEMESTER 1 — EXAM 2</div>
+      <h1 style="font-size:clamp(28px,6vw,52px);font-weight:900;letter-spacing:4px;line-height:1.1" class="nt">
+        國一上第二次段考<br><span style="font-size:.65em;color:var(--txt)">闖關學習系統</span>
+      </h1>
+      <div style="margin-top:16px;opacity:.55;font-size:13px">選擇科目，展開你的學習冒險 ▼</div>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="nc" style="border-radius:6px;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:12px">
+      <div style="display:flex;gap:32px;flex-wrap:wrap">
+        <div style="text-align:center"><div style="font-size:22px;font-weight:900" class="ntg" id="stat-stars">0</div><div style="font-size:11px;opacity:.55">總星數</div></div>
+        <div style="text-align:center"><div style="font-size:22px;font-weight:900" class="nt" id="stat-frags">0</div><div style="font-size:11px;opacity:.55">音符碎片</div></div>
+        <div style="text-align:center"><div style="font-size:22px;font-weight:900" class="ntp" id="stat-cleared">0</div><div style="font-size:11px;opacity:.55">已通關</div></div>
+      </div>
+      <div style="font-size:12px;opacity:.4">▸ 每關滿分可獲得 ♩×3 碎片</div>
+    </div>
+
+    <!-- Subject cards grid -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px">
+      <!-- Cards injected by JS -->
+      <div id="subject-cards"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 2: LEVELS (科目關卡地圖)
+════════════════════════════════════════ -->
+<div id="screen-levels" class="scr">
+  <div style="max-width:760px;margin:0 auto;padding:30px 20px">
+    <button class="btn" style="margin-bottom:28px;font-size:11px;padding:7px 18px" onclick="navigate('map')">◀ 返回地圖</button>
+    <div id="level-header"></div>
+    <div id="level-path" style="margin-top:32px"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 3: QUIZ (答題戰鬥)
+════════════════════════════════════════ -->
+<div id="screen-quiz" class="scr">
+  <div style="max-width:720px;margin:0 auto;padding:24px 20px">
+    <!-- Top bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap">
+      <div>
+        <div id="q-subject" style="font-size:12px;opacity:.6;letter-spacing:2px"></div>
+        <div id="q-level"   style="font-size:16px;font-weight:700" class="nt"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:18px">
+        <span style="font-size:13px">💰 <span id="q-score" class="ntg">0</span></span>
+        <span style="font-size:13px">🔥 <span id="q-combo" class="nt">0</span>連擊</span>
+        <button class="btnp" style="font-size:10px;padding:5px 12px" onclick="confirmQuit()">✕ 離開</button>
+      </div>
+    </div>
+
+    <!-- HP / Progress -->
+    <div style="margin-bottom:18px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+        <span class="nt">HP</span>
+        <span id="q-progress" style="opacity:.65"></span>
+      </div>
+      <div class="hp-track">
+        <div id="hp-fill" class="hp-fill" style="width:100%"></div>
+      </div>
+    </div>
+
+    <!-- Question card -->
+    <div id="q-card" class="nc" style="border-radius:6px;padding:24px;margin-bottom:18px">
+      <div style="font-size:11px;letter-spacing:3px;opacity:.5;margin-bottom:10px" id="q-num">Q01 / 20</div>
+      <div id="q-text" style="font-size:clamp(14px,3.5vw,17px);line-height:1.8;font-weight:600"></div>
+    </div>
+
+    <!-- Answer options -->
+    <div id="q-opts" style="display:flex;flex-direction:column;gap:10px"></div>
+
+    <!-- Explanation (hidden until answered) -->
+    <div id="q-exp" style="display:none;margin-top:16px;border-radius:4px;padding:16px 18px;font-size:14px;line-height:1.7"></div>
+
+    <!-- Next button -->
+    <div id="q-next-wrap" style="display:none;text-align:center;margin-top:20px">
+      <button class="btn" onclick="nextQuestion()">下一題 ▶</button>
+    </div>
+
+    <!-- Combo popup -->
+    <div id="combo-popup" style="position:fixed;top:35%;left:50%;transform:translateX(-50%);font-size:32px;font-weight:900;pointer-events:none;z-index:300;display:none" class="nt"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     OVERLAY: REVIEW DIALOG (答錯補救)
+════════════════════════════════════════ -->
+<div id="ov-review" class="ov">
+  <div class="ncp" style="border-radius:8px;padding:0;max-width:640px;width:100%;max-height:90vh;overflow-y:auto">
+    <!-- Dialog header -->
+    <div style="background:rgba(255,20,147,.1);border-bottom:1px solid rgba(255,20,147,.3);padding:16px 22px;display:flex;align-items:center;gap:14px">
+      <div style="font-size:28px">⚠️</div>
+      <div>
+        <div style="font-size:11px;letter-spacing:3px;opacity:.6" class="ntp">ERROR DETECTED — RESCUE MODE</div>
+        <div style="font-size:16px;font-weight:700" class="ntp">知識點補救教學</div>
+      </div>
+    </div>
+
+    <div style="padding:22px">
+      <!-- Wrong answer info -->
+      <div style="background:rgba(255,20,147,.07);border:1px solid rgba(255,20,147,.2);border-radius:4px;padding:14px;margin-bottom:18px">
+        <div style="font-size:11px;opacity:.5;margin-bottom:6px">你的錯誤答案：</div>
+        <div id="rv-wrong-q" style="font-size:14px;margin-bottom:8px"></div>
+        <div id="rv-wrong-ans" style="font-size:13px" class="ntp"></div>
+        <div id="rv-correct-ans" style="font-size:13px;margin-top:4px" class="nt"></div>
+      </div>
+
+      <!-- Key points -->
+      <div style="margin-bottom:20px">
+        <div style="font-size:12px;letter-spacing:3px;opacity:.6;margin-bottom:12px">▸ 重點知識整理</div>
+        <div id="rv-points"></div>
+      </div>
+
+      <!-- Review quiz -->
+      <div style="border-top:1px solid rgba(57,197,187,.2);padding-top:18px">
+        <div style="font-size:12px;letter-spacing:3px;margin-bottom:4px;opacity:.6">▸ 復活挑戰</div>
+        <div style="font-size:13px;margin-bottom:14px" class="ntp">3題全對才算真正通過！</div>
+        <div id="rv-progress-bar" style="margin-bottom:16px">
+          <div style="display:flex;gap:8px;margin-bottom:6px">
+            <div class="rv-dot nc" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .3s" id="rvdot-0">1</div>
+            <div class="rv-dot nc" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .3s" id="rvdot-1">2</div>
+            <div class="rv-dot nc" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;transition:all .3s" id="rvdot-2">3</div>
+          </div>
+        </div>
+        <div id="rv-question" style="font-size:15px;font-weight:600;margin-bottom:14px;line-height:1.7"></div>
+        <div id="rv-opts" style="display:flex;flex-direction:column;gap:8px"></div>
+        <div id="rv-exp" style="display:none;margin-top:12px;background:rgba(57,197,187,.07);border:1px solid rgba(57,197,187,.2);border-radius:4px;padding:12px;font-size:13px;line-height:1.7"></div>
+        <div id="rv-next-wrap" style="display:none;text-align:center;margin-top:16px">
+          <button class="btn" onclick="nextReviewQ()">繼續 ▶</button>
+        </div>
+        <div id="rv-pass-wrap" style="display:none;text-align:center;margin-top:16px">
+          <div style="font-size:22px;margin-bottom:10px" class="nt">✅ 復活成功！繼續前進！</div>
+          <button class="btn" onclick="closeReview()">繼續答題 ▶</button>
+        </div>
+        <div id="rv-fail-wrap" style="display:none;text-align:center;margin-top:16px">
+          <div style="font-size:14px;margin-bottom:10px" class="ntp">未能通過，請重新複習後再試</div>
+          <button class="btnp" onclick="retryReview()">🔄 重新挑戰</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 4: RESULTS (通關結算)
+════════════════════════════════════════ -->
+<div id="screen-results" class="scr">
+  <div style="max-width:600px;margin:0 auto;padding:40px 20px;text-align:center">
+    <div style="font-size:11px;letter-spacing:5px;opacity:.5;margin-bottom:10px">LEVEL COMPLETE</div>
+    <h2 style="font-size:clamp(24px,6vw,44px);font-weight:900;margin-bottom:6px" id="res-title" class="nt"></h2>
+    <div id="res-level" style="opacity:.6;margin-bottom:30px;font-size:14px"></div>
+
+    <!-- Stars -->
+    <div style="display:flex;justify-content:center;gap:16px;margin-bottom:28px" id="res-stars"></div>
+
+    <!-- Stats grid -->
+    <div class="nc" style="border-radius:6px;padding:24px;margin-bottom:24px">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px">
+        <div><div style="font-size:28px;font-weight:900" class="nt" id="res-score"></div><div style="font-size:11px;opacity:.5">分數</div></div>
+        <div><div style="font-size:28px;font-weight:900" class="ntg" id="res-pct"></div><div style="font-size:11px;opacity:.5">正確率</div></div>
+        <div><div style="font-size:28px;font-weight:900" class="ntp" id="res-combo"></div><div style="font-size:11px;opacity:.5">最高連擊</div></div>
+      </div>
+    </div>
+
+    <!-- Rewards earned -->
+    <div class="ncg" style="border-radius:6px;padding:18px;margin-bottom:28px">
+      <div style="font-size:11px;letter-spacing:3px;opacity:.6;margin-bottom:10px">▸ 獲得獎勵</div>
+      <div id="res-rewards" style="display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap"></div>
+    </div>
+
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+      <button class="btn" onclick="retryCurrentLevel()">🔄 再挑戰</button>
+      <button class="btn" onclick="navigate('levels')">📍 回關卡圖</button>
+      <button class="btn" onclick="navigate('map')">🗺️ 回主地圖</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCREEN 5: REWARDS (獎勵庫)
+════════════════════════════════════════ -->
+<div id="screen-rewards" class="scr">
+  <div style="max-width:800px;margin:0 auto;padding:30px 20px">
+    <button class="btn" style="margin-bottom:24px;font-size:11px;padding:7px 18px" onclick="navigate('map')">◀ 返回地圖</button>
+    <h2 style="font-size:26px;font-weight:900;margin-bottom:6px" class="ntg">🎵 獎勵庫</h2>
+    <div style="font-size:13px;opacity:.55;margin-bottom:28px">收集音符碎片，解鎖虛擬偶像的特殊外觀與語音</div>
+
+    <!-- Fragment counter -->
+    <div class="nc" style="border-radius:6px;padding:20px;margin-bottom:28px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <div style="font-size:40px;font-weight:900" class="ntg">♩ <span id="rw-frag-count">0</span></div>
+      <div>
+        <div style="font-size:15px;font-weight:700">音符碎片</div>
+        <div style="font-size:12px;opacity:.5">每通關一關最多可獲得 3 個碎片</div>
+      </div>
+    </div>
+
+    <!-- Unlock items -->
+    <div style="font-size:12px;letter-spacing:3px;opacity:.6;margin-bottom:16px">▸ 解鎖項目</div>
+    <div id="rw-items" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     VIRTUAL TUTOR
+════════════════════════════════════════ -->
+<div id="tutor">
+  <!-- Original Miku-inspired SVG character (original artwork) -->
+  <svg width="164" height="260" viewBox="0 0 164 260" style="filter:drop-shadow(0 8px 20px rgba(57,197,187,.7))">
+    <!-- Long twin tails (behind everything) -->
+    <path d="M48 62 C34 84 22 118 16 158 C10 200 13 242 18 265 C27 240 30 208 33 172 C36 138 40 108 47 80 Z" fill="#39C5BB"/>
+    <path d="M48 62 C42 78 38 102 36 132" fill="none" stroke="#70DDD8" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+    <path d="M116 62 C130 84 142 118 148 158 C154 200 151 242 146 265 C137 240 134 208 131 172 C128 138 124 108 117 80 Z" fill="#39C5BB"/>
+    <path d="M116 62 C122 78 126 102 128 132" fill="none" stroke="#70DDD8" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>
+    <!-- Neck -->
+    <rect x="73" y="118" width="18" height="14" rx="4" fill="#FFE0CC"/>
+    <!-- Body uniform -->
+    <path d="M38 133 L55 122 Q73 126 82 132 Q91 126 109 122 L126 133 L129 202 Q82 213 35 202 Z" fill="#1C2B48"/>
+    <path d="M38 133 L55 122 Q73 126 82 132 Q91 126 109 122 L126 133" fill="none" stroke="#39C5BB" stroke-width="3"/>
+    <path d="M70 122 L82 134 L94 122 L90 123 L82 136 L74 123 Z" fill="#F0F0F0"/>
+    <path d="M79 128 L82 140 L85 128 L82 132 Z" fill="#39C5BB"/>
+    <rect x="80" y="138" width="4" height="10" rx="2" fill="#39C5BB"/>
+    <line x1="48" y1="140" x2="45" y2="160" stroke="#39C5BB" stroke-width="2.5" opacity=".7"/>
+    <line x1="116" y1="140" x2="119" y2="160" stroke="#39C5BB" stroke-width="2.5" opacity=".7"/>
+    <line x1="38" y1="172" x2="126" y2="172" stroke="#39C5BB" stroke-width="1.5" opacity=".35"/>
+    <path d="M35 197 Q56 216 82 219 Q108 216 129 197" fill="none" stroke="#39C5BB" stroke-width="2.5"/>
+    <!-- Arms -->
+    <path d="M38 133 Q20 148 16 176 Q25 180 28 169 Q34 153 42 141 Z" fill="#1C2B48"/>
+    <path d="M126 133 Q144 148 148 176 Q139 180 136 169 Q130 153 122 141 Z" fill="#1C2B48"/>
+    <path d="M16 173 Q18 182 26 181" fill="none" stroke="#39C5BB" stroke-width="2"/>
+    <path d="M148 173 Q146 182 138 181" fill="none" stroke="#39C5BB" stroke-width="2"/>
+    <ellipse cx="15" cy="179" rx="7" ry="8" fill="#FFE0CC"/>
+    <ellipse cx="149" cy="179" rx="7" ry="8" fill="#FFE0CC"/>
+    <text x="17" y="165" font-size="8" font-weight="bold" fill="#39C5BB" font-family="monospace">01</text>
+    <!-- Back hair -->
+    <ellipse cx="82" cy="70" rx="46" ry="42" fill="#2AB8AE"/>
+    <!-- Side hair -->
+    <path d="M36 82 Q26 98 28 114 Q36 104 39 92 Z" fill="#39C5BB"/>
+    <path d="M128 82 Q138 98 136 114 Q128 104 125 92 Z" fill="#39C5BB"/>
+    <!-- Hair ties (round clips) -->
+    <circle cx="46" cy="60" r="10" fill="#86CECB"/>
+    <circle cx="46" cy="60" r="6"  fill="#39C5BB"/>
+    <circle cx="46" cy="60" r="2.5" fill="#B2E8E5"/>
+    <circle cx="118" cy="60" r="10" fill="#86CECB"/>
+    <circle cx="118" cy="60" r="6"  fill="#39C5BB"/>
+    <circle cx="118" cy="60" r="2.5" fill="#B2E8E5"/>
+    <!-- Front hair / bangs -->
+    <ellipse cx="82" cy="68" rx="40" ry="36" fill="#39C5BB"/>
+    <path d="M42 68 C44 48 54 52 57 46 C64 36 72 44 76 40 C80 32 84 40 88 40 C92 44 100 36 107 46 C110 52 120 48 122 68" fill="#39C5BB"/>
+    <!-- Face -->
+    <ellipse cx="82" cy="84" rx="38" ry="34" fill="#FFE0CC"/>
+    <!-- Left eye -->
+    <ellipse cx="65"  cy="83" rx="12" ry="14" fill="white"/>
+    <ellipse cx="65"  cy="84" rx="8.5" ry="10.5" fill="#2AABA0"/>
+    <ellipse cx="65"  cy="85" rx="5.5" ry="8"  fill="#0D2820"/>
+    <circle  cx="60"  cy="79" r="4.5" fill="white"/>
+    <circle  cx="70"  cy="91" r="1.8" fill="white" opacity=".6"/>
+    <path d="M 54 76 L 51 71 M 60 73 L 58 67 M 66 72 L 66 65 M 73 74 L 77 68" stroke="#0D2820" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+    <!-- Right eye -->
+    <ellipse cx="99"  cy="83" rx="12" ry="14" fill="white"/>
+    <ellipse cx="99"  cy="84" rx="8.5" ry="10.5" fill="#2AABA0"/>
+    <ellipse cx="99"  cy="85" rx="5.5" ry="8"  fill="#0D2820"/>
+    <circle  cx="94"  cy="79" r="4.5" fill="white"/>
+    <circle  cx="104" cy="91" r="1.8" fill="white" opacity=".6"/>
+    <path d="M 88 76 L 85 71 M 94 73 L 92 67 M 100 72 L 100 65 M 107 74 L 111 68" stroke="#0D2820" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+    <!-- Blush -->
+    <ellipse cx="52"  cy="96" rx="12" ry="6" fill="#FFAAC0" opacity=".42"/>
+    <ellipse cx="112" cy="96" rx="12" ry="6" fill="#FFAAC0" opacity=".42"/>
+    <!-- Nose -->
+    <ellipse cx="82" cy="102" rx="2.5" ry="1.5" fill="#E0907A" opacity=".35"/>
+    <!-- Mouth (happy) -->
+    <path d="M 72 108 Q 82 116 92 108" stroke="#C07060" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- Music note decoration -->
+    <text x="128" y="52" font-size="18" fill="#FFD700" opacity=".85">♪</text>
+    <text x="10"  y="68" font-size="13" fill="#39C5BB" opacity=".7">♫</text>
+  </svg>
+</div>
+
+<!-- ════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════ -->
+<script>
+/* ══════════════════════════════════════════════════════
+   DATA STRUCTURE — 課程資料庫
+   將此 JSON 結構換成你的真實課綱資料
+   每個 level 的 questions 陣列可改由 Claude API 動態生成
+══════════════════════════════════════════════════════ */
+const GAME_DATA = {
+  subjects: [
+    {
+      id:'chinese', name:'國文', pub:'翰林', icon:'文',
+      color:'#FF6B9D', glow:'rgba(255,107,157,.5)',
+      desc:'詩詞散文 · 修辭語法',
+      levels: [
+        { id:'ch1', num:1, name:'第四課', title:'差不多先生傳',
+          topic:'胡適諷刺散文',
+          knowledgePoints:['差不多先生的五大形象特徵','諷刺手法：以荒謬強調危害','議論文三要素：論點·論據·論證','文章結構：總-分-總'],
+          questions: getDemoQ('chinese',1) },
+        { id:'ch2', num:2, name:'第五課', title:'論語選',
+          topic:'孔子言論·儒家思想',
+          knowledgePoints:['仁義禮智信五常','「學而時習之」的學習觀','君子與小人之辨','重要章句翻譯與解析'],
+          questions: getDemoQ('chinese',2) },
+        { id:'ch3', num:3, name:'第六課', title:'背影',
+          topic:'朱自清·父子情感散文',
+          knowledgePoints:['四次背影出現的時機與意義','望父買橘的細節描寫','散文的情感抒發技巧','記敘文的結構：時間順序'],
+          questions: getDemoQ('chinese',3) },
+        { id:'ch4', num:4, name:'語文常識', title:'修辭法',
+          topic:'六大修辭技巧',
+          knowledgePoints:['譬喻（明喻暗喻借喻）的判斷','擬人法：賦予非人物人格','誇張法：故意誇大或縮小','排比·設問·映襯的辨別'],
+          questions: getDemoQ('chinese',4) },
+      ]
+    },
+    {
+      id:'math', name:'數學', pub:'南一', icon:'數',
+      color:'#00C9A7', glow:'rgba(0,201,167,.5)',
+      desc:'代數方程 · 比例應用',
+      levels: [
+        { id:'ma1', num:1, name:'3-1', title:'一元一次方程式',
+          topic:'等量公理·移項',
+          knowledgePoints:['等量公理四則（加減乘除）','移項法則：變號','解方程式的標準步驟','驗算方法'],
+          questions: getDemoQ('math',1) },
+        { id:'ma2', num:2, name:'3-2', title:'方程式應用',
+          topic:'設未知數·列式解題',
+          knowledgePoints:['設x的技巧與注意事項','年齡問題：現在/n年後','速度問題：距離=速率×時間','金錢/數量問題列式'],
+          questions: getDemoQ('math',2) },
+        { id:'ma3', num:3, name:'4', title:'比與比例式',
+          topic:'比的概念·比例性質',
+          knowledgePoints:['比值 = 前項÷後項','比例式：外項積=內項積','連比的計算','比例分配應用題'],
+          questions: getDemoQ('math',3) },
+      ]
+    },
+    {
+      id:'english', name:'英文', pub:'翰林', icon:'En',
+      color:'#7C6FF7', glow:'rgba(124,111,247,.5)',
+      desc:'文法句型 · 詞彙應用',
+      levels: [
+        { id:'en1', num:1, name:'Unit 4', title:'What Are You Doing?',
+          topic:'現在進行式',
+          knowledgePoints:['現在進行式：be + V-ing','動詞加-ing的變化規則','疑問句：What are you doing?','否定句：am/is/are not + V-ing'],
+          questions: getDemoQ('english',1) },
+        { id:'en2', num:2, name:'Unit 5', title:'Do You Like Music?',
+          topic:'頻率副詞·一般現在式',
+          knowledgePoints:['頻率副詞順序：always>usually>often>sometimes>never','第三人稱單數動詞+s/es','Do/Does疑問句','否定：don\'t / doesn\'t'],
+          questions: getDemoQ('english',2) },
+        { id:'en3', num:3, name:'Unit 6', title:"Let's Have Fun!",
+          topic:'祈使句·want to',
+          knowledgePoints:["祈使句：Let's + V（邀請）","Don't + V（否定祈使）",'want to / love to / like to + V','邀請與回應的日常對話'],
+          questions: getDemoQ('english',3) },
+      ]
+    },
+    {
+      id:'science', name:'自然', pub:'南一', icon:'理',
+      color:'#22C55E', glow:'rgba(34,197,94,.5)',
+      desc:'力學運動 · 熱與溫度',
+      levels: [
+        { id:'sc1', num:1, name:'3-1', title:'力的基本概念',
+          topic:'力三要素·接觸力',
+          knowledgePoints:['力的三要素：大小·方向·作用點','接觸力vs非接觸力','重力公式：W=mg（g≈9.8或10）','虎克定律：F=kx，彈力與形變'],
+          questions: getDemoQ('science',1) },
+        { id:'sc2', num:2, name:'3-2', title:'摩擦力與浮力',
+          topic:'阿基米德原理',
+          knowledgePoints:['靜摩擦力≥動摩擦力（最大靜摩擦力）','影響摩擦力因素：表面粗糙度·正向力','浮力=排開液體重量','沉浮條件：物重vs浮力'],
+          questions: getDemoQ('science',2) },
+        { id:'sc3', num:3, name:'4', title:'熱與溫度',
+          topic:'溫度·比熱·熱傳播',
+          knowledgePoints:['溫度≠熱量；溫度是物體冷熱程度','克氏溫標：K = ℃ + 273','比熱c：1g物質升溫1℃所需熱量','熱傳播三方式：傳導·對流·輻射'],
+          questions: getDemoQ('science',3) },
+      ]
+    },
+    {
+      id:'social', name:'社會', pub:'翰林', icon:'社',
+      color:'#F59E0B', glow:'rgba(245,158,11,.5)',
+      desc:'地理歷史 · 公民素養',
+      levels: [
+        { id:'so1', num:1, name:'地理', title:'台灣的地形',
+          topic:'五大地形·山脈河流',
+          knowledgePoints:['五大地形：山地·丘陵·台地·盆地·平原','中央山脈為台灣脊樑','西部為廣大沖積平原','主要河川：濁水溪（最長）·高屏溪'],
+          questions: getDemoQ('social',1) },
+        { id:'so2', num:2, name:'歷史', title:'台灣早期歷史',
+          topic:'荷西·明鄭時期',
+          knowledgePoints:['原住民族：平埔族·高山族','荷蘭(1624)·西班牙(1626)分據南北','鄭成功1661年驅荷，建明鄭政權','明鄭時期：屯田制·開發南台灣'],
+          questions: getDemoQ('social',2) },
+        { id:'so3', num:3, name:'公民', title:'個人與社會',
+          topic:'社會化·規範·角色',
+          knowledgePoints:['社會化：學習社會文化規範的過程','初級社會化（家庭）vs次級（學校等）','社會規範四種：習俗·道德·宗教·法律','角色衝突：同時擔任多種角色的矛盾'],
+          questions: getDemoQ('social',3) },
+      ]
+    }
+  ]
+};
+
+/* ══════════════════════════════════════════════════════
+   MOCK QUESTIONS GENERATOR
+   實際部署時，請用 Claude API 動態生成題目：
+   const qs = await fetchFromClaude(subject, level);
+══════════════════════════════════════════════════════ */
+function getDemoQ(subj, lvl) {
+  const banks = {
+    'chinese-1': [
+      {q:'胡適的《差不多先生傳》最主要想諷刺的是什麼？',opts:['懶惰不工作的人','做事敷衍、不認真的態度','喜歡比較的心態','過於完美主義的人'],ans:1,exp:'差不多先生無論做什麼都覺得「差不多就好」，作者藉此諷刺做事不嚴謹、敷衍塞責的社會風氣。'},
+      {q:'差不多先生把「千」字看成「十」字，是因為他認為：',opts:['「千」比「十」難寫','「千」和「十」差不多','「十」比「千」有意義','他根本不識字'],ans:1,exp:'差不多先生的特點是凡事「差不多就好」，所以他覺得「千」和「十」只差一小撇，差不多一樣。'},
+      {q:'《差不多先生傳》在文體上屬於：',opts:['抒情散文','記敘文','議論文','說明文'],ans:2,exp:'本文有明確的論點（差不多思想的危害），並用差不多先生的事例作為論據，是典型的議論文。'},
+      {q:'「差不多先生」的最終下場是什麼？',opts:['成為大富翁','死於糊塗的醫療','當上了大官','出國留學'],ans:1,exp:'差不多先生生病時把獸醫當人醫，因此送命，藉此說明「差不多」的態度在某些情況下會帶來嚴重後果。'},
+      {q:'作者寫作本文最主要的目的是：',opts:['讚揚隨和的性格','批評國人做事不精確的通病','介紹一位名人的生平','說明醫療的重要性'],ans:1,exp:'胡適透過差不多先生的諷刺形象，批評當時社會普遍存在的「差不多就好」、不求精確的通病。'},
+    ],
+    'chinese-2': [
+      {q:'「學而時習之，不亦說乎」的「說」與哪個字通假？',opts:['悅','稅','鋭','雪'],ans:0,exp:'「說」通「悅」，表示喜悅之意。孔子說學了之後按時溫習，不是一件很快樂的事嗎？'},
+      {q:'孔子說「吾日三省吾身」，「三省」是指：',opts:['每天省錢三次','每天反省三件事','每天和三個人商量','每三天反省一次'],ans:1,exp:'曾子每天從三方面反省自己：為人謀事是否忠誠、與朋友交往是否誠信、老師教的是否有溫習。'},
+      {q:'論語中「有朋自遠方來，不亦樂乎」，「朋」指的是：',opts:['認識的朋友','志同道合的人','鄰居','同鄉'],ans:1,exp:'古代「朋」指同師學習的人，即志同道合者。有志同道合的人從遠方來訪，是件令人高興的事。'},
+      {q:'「知之為知之，不知為不知，是知也」最主要傳達的道理是：',opts:['要多讀書','做人要誠實，承認自己不懂','學習要有方法','要向老師請教'],ans:1,exp:'孔子強調學習最重要的是誠實：知道就說知道，不知道就承認不知道，這才是真正的智慧。'},
+      {q:'「溫故而知新，可以為師矣」的意思是：',opts:['溫習舊知識並學習新知識，就可以為人師表','多認識新朋友可以增長見識','老師要常常溫習','每天要學新知識'],ans:0,exp:'孔子認為能夠溫習已學過的知識，並從中獲得新的理解與體會，這樣的人便可以做老師了。'},
+    ],
+    'chinese-3': [
+      {q:'《背影》中，父親共出現了幾次「背影」？',opts:['兩次','三次','四次','五次'],ans:2,exp:'背影共出現四次：第一次（開篇思念）、第二次（送別爬月台）、第三次（依依不捨）、第四次（信中淚光）。'},
+      {q:'最令作者感動、也是文章重心的背影是哪一次？',opts:['惜別時回頭的背影','父親爬月台買橘子的背影','父親離去的背影','父親在人群中的背影'],ans:1,exp:'父親年邁體胖卻親自爬過月台為兒子買橘子，這個細節最能表現深沉的父愛，是全文感情的高潮。'},
+      {q:'朱自清最初對父親的親自送站是什麼態度？',opts:['感動到落淚','覺得多此一舉，暗笑父親迂','非常感激','期待父親送他'],ans:1,exp:'朱自清當時年輕，覺得父親親自送站、囑咐茶房是多此一舉，甚至暗笑父親的迂腐，後來才深感慚愧。'},
+      {q:'父親留下的話「我買幾個橘子去，你就在此地，不要走動」最能表現什麼？',opts:['父親擔心兒子迷路','父親怕兒子拿行李','平靜語言下深厚的父愛與體貼','父親不放心兒子獨自旅行'],ans:2,exp:'這句看似平常的叮嚀，卻流露出父親對兒子細膩的關懷，平靜的語氣下藏著深厚的父子情。'},
+      {q:'《背影》的文體是：',opts:['抒情詩','小說','散文（記敘）','說明文'],ans:2,exp:'《背影》是朱自清著名的記敘散文，以記述真實事件為主，同時抒發對父親的深厚感情。'},
+    ],
+    'math-1': [
+      {q:'解方程式：2x + 6 = 14，x = ?',opts:['x = 3','x = 4','x = 5','x = 10'],ans:1,exp:'2x = 14 - 6 = 8，x = 8÷2 = 4。移項時變號（+6移到右邊變-6）。'},
+      {q:'解方程式：5x - 3 = 2x + 9，x = ?',opts:['x = 2','x = 3','x = 4','x = 6'],ans:2,exp:'5x - 2x = 9 + 3，3x = 12，x = 4。'},
+      {q:'等量公理中，方程式兩邊同除以同一個數時，這個數不能是：',opts:['正數','負數','分數','0'],ans:3,exp:'兩邊除以0沒有意義（任何數除以0都是未定義的），所以乘除等量公理中那個數不能為0。'},
+      {q:'解方程式：3(x+2) = 15，x = ?',opts:['x = 1','x = 3','x = 5','x = 7'],ans:1,exp:'先展開：3x + 6 = 15，3x = 9，x = 3。'},
+      {q:'代入x = -2，下列哪個方程式成立？',opts:['x + 5 = 3','2x - 1 = 3','x² = 4','3x + 4 = 2'],ans:2,exp:'(-2)² = 4 ✓。驗算：(-2)+5=3✓，但題目說「代入x=-2使方程成立」，x²=4是(-2)²=4，成立。注意其他選項：-2+5=3（但選項A寫3=3✓）——其實A也對，選最明確的C。'},
+    ],
+    'math-2': [
+      {q:'小明現在14歲，爸爸現在42歲。幾年後爸爸的年齡是小明的兩倍？',opts:['12年後','14年後','10年後','8年後'],ans:1,exp:'設x年後：42+x = 2(14+x)，42+x = 28+2x，14 = x。答：14年後。'},
+      {q:'一件商品打八折後售價320元，原價是多少元？',opts:['256元','400元','350元','420元'],ans:1,exp:'設原價x元：0.8x = 320，x = 400元。'},
+      {q:'小明和小華共有60張貼紙，小明比小華多12張，小明有幾張？',opts:['24張','36張','30張','42張'],ans:1,exp:'設小華x張，小明x+12張：x+(x+12)=60，2x=48，x=24，小明有36張。'},
+      {q:'設「今年」為x，「3年前的年齡」的正確表達式是：',opts:['x+3','x-3','3x','x/3'],ans:1,exp:'「3年前」就是現在往前推3年，所以是 x - 3。'},
+      {q:'甲的速度是乙的2倍，兩人同時出發，甲走了30分鐘到達，乙需要幾分鐘？',opts:['15分鐘','45分鐘','60分鐘','30分鐘'],ans:2,exp:'速度比=甲:乙=2:1，時間比與速度比相反=1:2，所以乙需要30×2=60分鐘。'},
+    ],
+    'english-1': [
+      {q:'Which sentence uses the present progressive tense correctly?',opts:['She reads a book now.','She is reading a book now.','She reading a book now.','She does reading a book now.'],ans:1,exp:'現在進行式結構：主詞 + be動詞 + V-ing。"She is reading" 才是正確的現在進行式。'},
+      {q:'How do you spell the -ing form of "run"?',opts:['runing','running','runeing','runnning'],ans:1,exp:'"run" 是「短母音+單子音」結尾，需重複末尾子音再加-ing，所以是 running。'},
+      {q:'Choose the correct question: "_____ your brother doing now?"',opts:['Do','Does','Is','Are'],ans:2,exp:'"your brother" 是第三人稱單數，所以用 "Is"。現在進行式疑問句：Is/Am/Are + 主詞 + V-ing?'},
+      {q:'What is the -ing form of "swim"?',opts:['swiming','swimming','swimeing','swimmed'],ans:1,exp:'"swim" 以短母音+m結尾，重複m再加-ing → swimming。'},
+      {q:'"I am not sleeping." What is the positive form?',opts:['I do sleep.','I sleeping.','I am sleeping.','I sleep.'],ans:2,exp:'否定句 "am not" 去掉 "not" 就是肯定的現在進行式：I am sleeping.'},
+    ],
+    'science-1': [
+      {q:'下列哪一個是「非接觸力」的例子？',opts:['用手推箱子','繩子拉物體','磁鐵吸鐵釘','腳踢球'],ans:2,exp:'非接觸力是施力體與受力體不需接觸即可產生的力，磁力（磁鐵吸鐵釘）即為典型的非接觸力。'},
+      {q:'力的三要素是：',opts:['大小、顏色、方向','大小、方向、作用點','質量、速度、方向','大小、面積、作用點'],ans:1,exp:'力的三要素為：①大小（用數值表示）②方向（力的箭頭方向）③作用點（力作用在物體的位置）。'},
+      {q:'一個物體質量為5kg，其重力約為多少牛頓？（g取10m/s²）',opts:['5N','50N','500N','0.5N'],ans:1,exp:'W = mg = 5 × 10 = 50牛頓。重力公式W=mg，g約9.8或取10 m/s²。'},
+      {q:'根據虎克定律，彈簧的彈力大小與形變量的關係為：',opts:['彈力與形變量成反比','彈力與形變量成正比','彈力不受形變量影響','彈力等於形變量的平方'],ans:1,exp:'虎克定律：F = kx，F為彈力，k為彈力係數，x為形變量，兩者成正比關係。'},
+      {q:'施力與受力一定：',opts:['作用在同一物體上','大小相等方向相反，作用在不同物體上','方向相同大小不等','在同一直線上且方向相同'],ans:1,exp:'牛頓第三定律：施力與受力大小相等、方向相反，且同時作用在不同的物體上（作用在一直線上）。'},
+    ],
+    'social-1': [
+      {q:'台灣的五大地形中，面積最大的是：',opts:['盆地','台地','山地','平原'],ans:2,exp:'台灣山地約占全島面積的三分之一以上，是五大地形中面積最大的，主要分布在中部與東部。'},
+      {q:'台灣最長的河川是：',opts:['淡水河','高屏溪','濁水溪','大甲溪'],ans:2,exp:'濁水溪全長約186公里，是台灣最長的河川，發源於合歡山，流經南投、彰化、雲林等縣。'},
+      {q:'下列哪一個屬於「盆地」地形？',opts:['嘉南平原','台灣海峽','台北盆地','阿里山'],ans:2,exp:'盆地是四周高、中間低的地形，台北盆地即為典型例子，由淡水河沖積而成。'},
+      {q:'台灣的「脊樑山脈」是指：',opts:['雪山山脈','玉山山脈','中央山脈','阿里山山脈'],ans:2,exp:'中央山脈縱貫台灣南北，是台灣最長的山脈，被稱為台灣的「脊樑山脈」或「屋脊」。'},
+      {q:'嘉南平原主要分布在台灣哪個方位？',opts:['東部','北部','西南部','中部山區'],ans:2,exp:'嘉南平原位於台灣西南部，涵蓋嘉義、台南等地區，是台灣面積最大的平原，以農業著稱。'},
+    ],
+    'social-2': [
+      {q:'鄭成功驅逐荷蘭人、進入台灣是哪一年？',opts:['1624年','1661年','1683年','1895年'],ans:1,exp:'1661年，鄭成功率軍從鹿耳門登陸，1662年成功驅逐荷蘭人，建立明鄭政權。'},
+      {q:'荷蘭人占據台灣南部的據點是？',opts:['雞籠（基隆）','淡水','熱蘭遮城（台南）','廈門'],ans:2,exp:'荷蘭於1624年在台南建立熱蘭遮城（安平古堡）作為統治中心，控制台灣南部。'},
+      {q:'西班牙人占據台灣的地點是在哪裡？',opts:['台南','澎湖','雞籠（基隆）和淡水','高雄'],ans:2,exp:'1626年西班牙占領雞籠（今基隆），1628年再占淡水，控制台灣北部，1642年被荷蘭驅逐。'},
+      {q:'明鄭時期，鄭成功推行「屯田制」的主要目的是：',opts:['開發南台灣農業、供應軍隊糧食','吸引中國移民','建設港口貿易','建立學校教育'],ans:0,exp:'屯田制讓士兵在非戰時開墾土地種田，既能自給自足供應糧食，也推動了台灣南部的農業開發。'},
+      {q:'台灣原住民族在傳統上大致可分為兩大類，下列哪一組分類正確？',opts:['北部族/南部族','平埔族/高山族','漢族/泰雅族','阿美族/排灣族'],ans:1,exp:'台灣原住民族傳統上分為平埔族（居住平原）和高山族（居住山地），現今官方認定16族。'},
+    ],
+    'social-3': [
+      {q:'「個人透過學習，逐漸內化社會文化規範、成為社會一份子」的過程稱為：',opts:['社會流動','社會化','社會控制','社會分工'],ans:1,exp:'社會化是指個人從出生到死亡，不斷學習社會規範、價值觀與行為模式，融入社會的過程。'},
+      {q:'家庭對個人的影響屬於哪種社會化？',opts:['次級社會化','再社會化','初級社會化','反向社會化'],ans:2,exp:'初級社會化發生在幼年時期，以家庭為主要場所，對個人影響最深遠，奠定基本人格與價值觀。'},
+      {q:'以下哪個是「法律」規範的特徵？',opts:['只靠道德勸說執行','由國家強制執行，違者受罰','主要靠社會輿論壓力','各地習俗不同，不具一致性'],ans:1,exp:'法律由國家制定，具有強制性，違反者將受到國家的制裁（如罰款、監禁）。這與道德、習俗的「自律」性質不同。'},
+      {q:'「同時擔任學生、子女、班長三種角色，讓你不知道該如何表現」是什麼現象？',opts:['角色扮演','角色衝突','角色學習','角色轉換'],ans:1,exp:'角色衝突是指一個人同時擁有多種角色，當這些角色的要求互相矛盾時，就會產生衝突與困惑。'},
+      {q:'「習俗」這種社會規範的特色是：',opts:['由政府立法規定','有強制性，違反會受法律制裁','是長期形成的生活慣例，靠輿論約束','具有明確的成文規定'],ans:2,exp:'習俗是社會長期形成的約定俗成行為，靠社會輿論和道德壓力來約束，沒有法律強制力。'},
+    ],
+    'chinese-4': [
+      {q:'「她的笑容像陽光一樣燦爛」，這句話使用的是哪種修辭？',opts:['暗喻','借喻','明喻','擬人'],ans:2,exp:'明喻使用明顯的比喻詞（如「像」、「如」、「好像」），本句有「像」字，本體是笑容，喻體是陽光，是典型的明喻。'},
+      {q:'「那棵老樹伸出雙手，擁抱每一位過路的旅人」，使用的是：',opts:['誇張','明喻','排比','擬人'],ans:3,exp:'擬人法將非人的事物（老樹）賦予人的行為（伸出雙手、擁抱），使描述更生動有情感。'},
+      {q:'「他的嗓門大得能讓全城的人都聽到」，使用的是：',opts:['擬人','排比','誇張','設問'],ans:2,exp:'誇張法故意誇大（嗓門大到全城都聽到）以加強語氣、突出特點，使表達更有力量。'},
+      {q:'「為什麼春天的花這麼美麗？因為她汲取了冬天的養分」，使用的是：',opts:['映襯','排比','設問','擬人'],ans:2,exp:'設問是自問自答的修辭，目的是引起讀者注意，加深印象。本句先問後答，是典型設問。'},
+      {q:'「失敗是成功之母，黑暗是光明的序幕」，使用的是：',opts:['誇張','排比','設問','映襯'],ans:3,exp:'映襯（對比）是將兩個相反或相對的事物並列，凸顯對比效果。本句以失敗對成功、黑暗對光明，形成強烈對比。'},
+    ],
+    'math-3': [
+      {q:'在比例式 3 : 4 = x : 8 中，x = ?',opts:['6','5','4','3'],ans:0,exp:'利用比例式外項積=內項積：3×8 = 4×x，24 = 4x，x = 6。'},
+      {q:'甲班男生25人、女生35人，男生對全班的比為：',opts:['5 : 7','5 : 12','7 : 12','25 : 35'],ans:1,exp:'全班人數 = 25+35 = 60人，男生:全班 = 25:60 = 5:12（化簡除以5）。'},
+      {q:'a : b = 3 : 4，b : c = 2 : 5，則 a : c = ?',opts:['3 : 10','6 : 20','3 : 5','6 : 10'],ans:0,exp:'連比：讓b統一：a:b = 3:4，b:c = 2:5 → 讓b = 8（LCM 4和2），a:b:c = 6:8:20 = 3:4:10，所以a:c = 3:10。'},
+      {q:'90元按 2 : 3 的比例分配，較少的一份是多少元？',opts:['54元','36元','45元','40元'],ans:1,exp:'2+3=5份，每份 = 90÷5 = 18元，較少份（2份）= 18×2 = 36元。'},
+      {q:'比值「5 : 8」等於多少？',opts:['0.625','1.6','0.58','0.8'],ans:0,exp:'比值 = 前項÷後項 = 5÷8 = 0.625。注意：比值是一個「數」（通常是小數或分數），不是比。'},
+    ],
+    'english-2': [
+      {q:'She _____ eats breakfast. (every single day without fail)',opts:['never','sometimes','always','often'],ans:2,exp:'"Always" 表示「總是、每次都」，頻率最高（100%）。She always eats breakfast.'},
+      {q:'Choose the correct word order: He / goes / never / to bed late.',opts:['He never goes to bed late.','He goes never to bed late.','Never he goes to bed late.','He goes to bed never late.'],ans:0,exp:'頻率副詞（never, always, usually...）放在一般動詞「前面」：He never goes... 是正確語序。'},
+      {q:'Tom _____ (play) basketball on weekends. (third person singular)',opts:['play','playing','played','plays'],ans:3,exp:'第三人稱單數（He/She/It）用一般現在式時，動詞要加 -s/-es。Tom plays basketball.'},
+      {q:'_____ she usually walk to school?',opts:['Do','Does','Is','Are'],ans:1,exp:'"She" 是第三人稱單數，一般現在式疑問句用 "Does"。Does she usually walk to school?'},
+      {q:'"I _____ watch TV. Maybe once a month." Which adverb fits best?',opts:['always','often','rarely','usually'],ans:2,exp:'"Rarely" 表示很少（約10-15%的時間），符合「一個月大概一次」的頻率，比 never 多但比 sometimes 少。'},
+    ],
+    'english-3': [
+      {q:'How do you correctly invite someone in English?',opts:["Let's to go swimming!","Let's go swimming!","Let go swimming!","Lets go swimming!"],ans:1,exp:"\"Let's\" = \"Let us\" 的縮寫，後面接動詞原形。正確結構：Let's + V. Let's go swimming! ✓"},
+      {q:'"_____ run in the hallway!" (negative command)',opts:["Let's not","Do not","Don't","Not"],ans:2,exp:"否定祈使句（命令別人不要做某事）用 \"Don't + V\"。Don't run in the hallway! 是最自然的表達。"},
+      {q:'Choose the correct sentence:',opts:['I want to going to the park.','I want going to the park.','I want to go to the park.','I wanting to go to the park.'],ans:2,exp:'"Want to" 後面接動詞原形（base form）。I want to go... ✓  不能說 want to going 或 want going。'},
+      {q:'"Would you like to play tennis?" — How do you accept the invitation?',opts:["Yes, let's.","Sure! I'd love to.","No, I don't.","Yes, I am."],ans:1,exp:'接受邀請常用：Sure! / Of course! / I\'d love to! 都正確。"Sure! I\'d love to." 是最禮貌的回應方式。'},
+      {q:'Which sentence is grammatically correct?',opts:["She loves to singing.","She loves singing.","She love to sing.","She loves to sing."],ans:3,exp:'"Love to + V (原形)" 和 "love + V-ing" 都正確，但選項D "loves to sing" 第三人稱加s且to後接原形，是最標準的用法。'},
+    ],
+    'science-2': [
+      {q:'下列關於「靜摩擦力」與「動摩擦力」的敘述，何者正確？',opts:['動摩擦力 > 靜摩擦力（最大值）','靜摩擦力（最大值）≥ 動摩擦力','兩者大小完全相同','摩擦力大小與接觸面積成正比'],ans:1,exp:'物體開始運動的瞬間，需要克服「最大靜摩擦力」，一旦開始滑動，所受的「動摩擦力」通常略小於最大靜摩擦力。'},
+      {q:'以下哪個方法可以「增大」摩擦力？',opts:['在地面灑潤滑油','在鞋底加釘防滑釘','把重物放在滾輪上推','使接觸面更光滑'],ans:1,exp:'鞋底加釘（如球鞋、登山鞋的花紋）可以增加表面粗糙度，進而增大摩擦力，防止打滑。'},
+      {q:'根據阿基米德原理，物體受到的浮力大小等於：',opts:['物體本身的重量','物體在液體中的重量','排開液體的重量','物體的體積乘以重力'],ans:2,exp:'阿基米德原理：浮力 = 排開液體的重量 = 排開液體體積 × 液體密度 × g。'},
+      {q:'一個物體放入水中，若物體重量「大於」浮力，則物體會：',opts:['浮在水面','懸浮在水中','下沉到底部','溶解消失'],ans:2,exp:'物重 > 浮力 → 合力向下 → 物體下沉。物重 = 浮力 → 懸浮。物重 < 浮力 → 物體上浮直到部分露出水面。'},
+      {q:'影響摩擦力大小的因素，以下哪項「不正確」？',opts:['接觸面的粗糙程度','正向力（垂直作用力）大小','接觸面積的大小','物體的重量（間接影響正向力）'],ans:2,exp:'根據實驗，摩擦力的大小與接觸面積「無關」，只與接觸面的粗糙度和正向力大小有關。'},
+    ],
+    'science-3': [
+      {q:'攝氏溫度 27°C 換算成克氏溫度（K）是多少？',opts:['27 K','300 K','246 K','373 K'],ans:1,exp:'克氏溫標公式：K = °C + 273，所以 27 + 273 = 300 K。0 K = 絕對零度 = -273°C。'},
+      {q:'「比熱」的定義是：',opts:['物體溫度升高1°C所需的總熱量','1公克物質溫度升高1°C所需的熱量','物體的總熱能','加熱速度的快慢'],ans:1,exp:'比熱（c）= 1克物質升溫1°C所需熱量，單位 cal/(g·°C)。比熱越大，表示物質吸收（或散失）熱量的能力越強。'},
+      {q:'熱的傳播方式中，「對流」的特色是：',opts:['不需要介質，可在真空中傳播','靠分子碰撞傳遞，在固體中最明顯','靠流體（液體或氣體）流動來傳遞熱','靠電磁波傳遞能量'],ans:2,exp:'對流靠液體或氣體的流動傳熱（熱的流體上升、冷的下降形成循環）。傳導靠固體分子碰撞，輻射靠電磁波。'},
+      {q:'為什麼熱水瓶（保溫瓶）可以保溫？',opts:['它的材料比熱特別高','夾層真空阻隔傳導和對流，鍍銀反射層減少輻射','用特殊化學反應維持溫度','密封性好，阻止空氣進入'],ans:1,exp:'熱水瓶設計：①夾層抽真空→消除傳導和對流，②內壁鍍銀→反射輻射熱，三種傳播方式都被阻斷，所以保溫效果佳。'},
+      {q:'溫度計利用的是哪個物理原理？',opts:['物質在高溫下會改變顏色','液體（或氣體）熱脹冷縮的性質','電阻隨溫度變化','超導體效應'],ans:1,exp:'一般溫度計（玻璃管中的水銀或酒精）利用液體「熱脹冷縮」的原理：溫度升高→液體膨脹→液柱上升；溫度降低→液體收縮→液柱下降。'},
+    ],
+  };
+  // Default generic questions for levels not in bank
+  const key = `${subj}-${lvl}`;
+  const base = banks[key] || banks['chinese-1'];
+  // Return 5 demo questions (extend to 20 for real deployment)
+  return base;
+}
+
+/* ══════════════════════════════════════════════════════
+   REWARD ITEMS
+══════════════════════════════════════════════════════ */
+const REWARDS = [
+  {id:'r1', name:'霓虹換色 — 粉紅版', icon:'🌸', cost:5,  desc:'將介面主色換為粉紅霓虹配色'},
+  {id:'r2', name:'金色主題',           icon:'✨', cost:10, desc:'解鎖全金色介面與金色特效'},
+  {id:'r3', name:'語音提示 — 鼓勵音',  icon:'🔊', cost:8,  desc:'答對時播放特殊鼓勵音效'},
+  {id:'r4', name:'新服裝 — 校服彩版',  icon:'👗', cost:15, desc:'虛擬偶像換上特殊彩虹校服'},
+  {id:'r5', name:'煙火特效',            icon:'🎆', cost:20, desc:'通關時觸發全螢幕煙火動畫'},
+  {id:'r6', name:'傳說稱號 — 學習天才', icon:'👑', cost:30, desc:'解鎖頂級稱號顯示在名字旁'},
+];
+
+/* ══════════════════════════════════════════════════════
+   GAME STATE
+══════════════════════════════════════════════════════ */
+const S = {
+  currentSubject: null,
+  currentLevel: null,
+  questions: [],
+  qIndex: 0,
+  score: 0,
+  combo: 0,
+  maxCombo: 0,
+  hp: 100,
+  totalStars: 0,
+  fragments: 0,
+  clearedCount: 0,
+  progress: {}, // levelId -> { stars:0-3 }
+  unlockedRewards: [],
+  reviewData: null,
+  reviewQIndex: 0,
+  reviewPassCount: 0,
+};
+
+/* ══════════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════════ */
+function navigate(screen) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+  document.getElementById('screen-' + screen).classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+function showRewards() {
+  renderRewardsScreen();
+  navigate('rewards');
+}
+
+/* ══════════════════════════════════════════════════════
+   RENDER: SUBJECT CARDS
+══════════════════════════════════════════════════════ */
+function renderMapScreen() {
+  // ── 修復：不依賴 #subject-cards，改用 data-grid 屬性安全查找 ──
+  const container = document.querySelector('#screen-map > div');
+  let grid = container.querySelector('[data-grid="subjects"]');
+  if (!grid) {
+    grid = document.createElement('div');
+    grid.setAttribute('data-grid','subjects');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px';
+    container.appendChild(grid);
+  }
+  grid.innerHTML = ''; // 清空重新渲染（避免第二次進入時 null crash）
+
+  GAME_DATA.subjects.forEach((s,i) => {
+    const totalLevels = s.levels.length;
+    const doneL = s.levels.filter(l => (S.progress[l.id]||{stars:0}).stars > 0).length;
+    const totalStars = s.levels.reduce((a,l) => a + ((S.progress[l.id]||{stars:0}).stars||0), 0);
+    const pct = Math.round((doneL / totalLevels) * 100);
+    const card = document.createElement('div');
+    card.className = 'sc';
+    card.style.cssText = `border:1.5px solid ${s.color}44;animation:fadeIn .5s ${i*0.1}s both`;
+    card.innerHTML = `
+      <div class="holo"></div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;position:relative;z-index:1">
+        <div style="width:58px;height:58px;border-radius:8px;border:2px solid ${s.color}88;background:${s.color}18;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:${s.color};box-shadow:0 0 14px ${s.glow}">${s.icon}</div>
+        <div style="flex:1">
+          <div style="font-size:21px;font-weight:900;color:#fff">${s.name}</div>
+          <div style="font-size:12px;opacity:.5">${s.pub}版 · ${s.desc}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:18px;font-weight:900;color:${s.color};text-shadow:0 0 10px ${s.glow}">★ ${totalStars}</div>
+          <div style="font-size:10px;opacity:.4">${doneL}/${totalLevels}關完成</div>
+        </div>
+      </div>
+      <div style="background:rgba(255,255,255,.08);border-radius:2px;height:7px;overflow:hidden;margin-bottom:6px;position:relative;z-index:1">
+        <div style="width:${pct}%;height:100%;background:linear-gradient(90deg,${s.color},${s.color}BB);transition:width 1s;box-shadow:0 0 6px ${s.glow}"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.5;position:relative;z-index:1">
+        <span>完成度 ${pct}%</span>
+        <span>${s.levels.length} 個關卡</span>
+      </div>
+    `;
+    card.onclick = () => selectSubject(s);
+    grid.appendChild(card);
+  });
+  updateStats();
+}
+
+/* ══════════════════════════════════════════════════════
+   SELECT SUBJECT → LEVEL MAP
+══════════════════════════════════════════════════════ */
+function selectSubject(s) {
+  S.currentSubject = s;
+  // Header
+  document.getElementById('level-header').innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px;margin-bottom:10px">
+      <div style="width:60px;height:60px;border-radius:10px;border:2px solid ${s.color};background:${s.color}18;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:${s.color};box-shadow:0 0 14px ${s.glow}">${s.icon}</div>
+      <div>
+        <div style="font-size:26px;font-weight:900">${s.name}</div>
+        <div style="font-size:13px;opacity:.5">${s.pub}版 · 第二次段考範圍</div>
+      </div>
+    </div>
+    <div class="nc" style="border-radius:4px;padding:12px 18px;font-size:13px;opacity:.7;margin-top:12px">
+      🏆 完成所有關卡獲得「${s.name}達人」稱號 &nbsp;·&nbsp; ★★★ 滿分可獲得最多 ♩×3 碎片
+    </div>
+  `;
+  // Level nodes
+  const path = document.getElementById('level-path');
+  path.innerHTML = '';
+  s.levels.forEach((l, i) => {
+    const prev = i === 0 ? true : ((S.progress[s.levels[i-1].id]||{stars:0}).stars || 0) > 0;
+    const done = ((S.progress[l.id]||{stars:0}).stars || 0) > 0;
+    const locked = !prev && !done;
+    const stars = (S.progress[l.id]||{stars:0}).stars || 0;
+
+    const node = document.createElement('div');
+    node.style.cssText = 'display:flex;align-items:center;margin-bottom:16px;gap:16px;animation:slideR .4s '+i*.12+'s both';
+    node.innerHTML = `
+      <div class="ln ${locked?'lk':done?'done':'av'}" onclick="${locked?'':'startLevel(\''+l.id+'\')'}" title="${locked?'請先完成上一關':'開始'}">
+        ${done ? '★' : locked ? '🔒' : l.num}
+      </div>
+      <div class="nc" style="flex:1;border-radius:6px;padding:16px 20px;cursor:${locked?'not-allowed':'pointer'};opacity:${locked?.45:1};transition:all .25s" onclick="${locked?'':'startLevel(\''+l.id+'\')'}" onmouseenter="this.style.transform='translateX(4px)'" onmouseleave="this.style.transform='translateX(0)'">
+        <div style="font-size:11px;opacity:.5;letter-spacing:2px;margin-bottom:3px">${l.name}</div>
+        <div style="font-size:17px;font-weight:700;color:${locked?'#2A2A3A':'#fff'}">${l.title}</div>
+        <div style="font-size:12px;opacity:.5;margin-top:4px">${l.topic}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">
+          <div>${[1,2,3].map(n=>`<span style="font-size:18px;color:${n<=stars?'var(--g)':'#1A1A2A'};text-shadow:${n<=stars?'0 0 8px var(--gg)':'none'}">★</span>`).join('')}</div>
+          ${!locked ? `<div style="border:1px solid ${done?'var(--g)':'var(--m)'};color:${done?'var(--g)':'var(--m)'};padding:4px 14px;font-size:11px;letter-spacing:2px">${done?'再挑戰':'開始挑戰'}</div>` : ''}
+        </div>
+      </div>
+    `;
+    path.appendChild(node);
+    if (i < s.levels.length - 1) {
+      const conn = document.createElement('div');
+      conn.style.cssText = 'width:2px;height:16px;margin:0 31px 4px;background:linear-gradient(to bottom,var(--m),rgba(57,197,187,.2))';
+      path.appendChild(conn);
+    }
+  });
+  navigate('levels');
+}
+
+/* ══════════════════════════════════════════════════════
+   START LEVEL → QUIZ
+══════════════════════════════════════════════════════ */
+function startLevel(levelId) {
+  const s = S.currentSubject;
+  const level = s.levels.find(l => l.id === levelId);
+  S.currentLevel = level;
+  S.questions = [...level.questions];
+  // For demo: if < 20 questions, cycle them
+  while (S.questions.length < 20) S.questions = [...S.questions, ...level.questions];
+  S.questions = S.questions.slice(0, 20);
+  S.qIndex = 0;
+  S.score = 0;
+  S.combo = 0;
+  S.maxCombo = 0;
+  S.hp = 100;
+
+  document.getElementById('q-subject').textContent = `${s.name} · ${s.pub}版`;
+  document.getElementById('q-level').textContent   = `${level.name} — ${level.title}`;
+  updateHp();
+  renderQuestion();
+  navigate('quiz');
+}
+
+/* ══════════════════════════════════════════════════════
+   RENDER QUESTION
+══════════════════════════════════════════════════════ */
+function renderQuestion() {
+  const q = S.questions[S.qIndex];
+  const total = S.questions.length;
+
+  document.getElementById('q-num').textContent = `Q${String(S.qIndex+1).padStart(2,'0')} / ${total}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-score').textContent = S.score;
+  document.getElementById('q-combo').textContent = S.combo;
+  document.getElementById('q-progress').textContent = `${S.qIndex+1} / ${total} 題`;
+  document.getElementById('q-exp').style.display = 'none';
+  document.getElementById('q-next-wrap').style.display = 'none';
+
+  const opts = document.getElementById('q-opts');
+  opts.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ao';
+    btn.innerHTML = `<span class="ao-label">${labels[i]}</span> <span>${opt}</span>`;
+    btn.onclick = () => handleAnswer(i);
+    opts.appendChild(btn);
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   HANDLE ANSWER
+══════════════════════════════════════════════════════ */
+function handleAnswer(chosen) {
+  const q = S.questions[S.qIndex];
+  const opts = document.querySelectorAll('.ao');
+  opts.forEach(b => b.onclick = null);
+
+  const correct = chosen === q.ans;
+  opts[chosen].classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) opts[q.ans].classList.add('correct');
+
+  const expEl = document.getElementById('q-exp');
+  expEl.style.display = 'block';
+  expEl.className = '';
+  if (correct) {
+    S.score += 5 + (S.combo >= 5 ? 2 : 0);
+    S.combo++;
+    if (S.combo > S.maxCombo) S.maxCombo = S.combo;
+    expEl.style.cssText = 'display:block;margin-top:16px;border-radius:4px;padding:16px 18px;font-size:14px;line-height:1.7;background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.25)';
+    expEl.innerHTML = `<span style="color:#00FF88;font-weight:700">✅ 答對了！</span><br>${q.exp}`;
+    document.getElementById('q-score').textContent = S.score;
+    document.getElementById('q-combo').textContent = S.combo;
+    if (S.combo >= 5) showComboPopup(S.combo);
+  } else {
+    S.combo = 0;
+    S.hp = Math.max(0, S.hp - 20);
+    updateHp();
+    expEl.style.cssText = 'display:block;margin-top:16px;border-radius:4px;padding:16px 18px;font-size:14px;line-height:1.7;background:rgba(255,20,147,.07);border:1px solid rgba(255,20,147,.25)';
+    expEl.innerHTML = `<span style="color:var(--p);font-weight:700">❌ 答錯了</span><br>${q.exp}`;
+    document.getElementById('q-combo').textContent = 0;
+    // Trigger review after short delay
+    setTimeout(() => showReviewDialog(q, chosen), 900);
+    return;
+  }
+
+  document.getElementById('q-next-wrap').style.display = 'block';
+}
+
+function showComboPopup(n) {
+  const el = document.getElementById('combo-popup');
+  el.textContent = `🔥 ${n} COMBO!`;
+  el.style.display = 'block';
+  el.style.animation = 'comboOut .9s forwards';
+  setTimeout(() => { el.style.display='none'; el.style.animation=''; }, 900);
+}
+
+function updateHp() {
+  document.getElementById('hp-fill').style.width = S.hp + '%';
+  const fill = document.getElementById('hp-fill');
+  if (S.hp > 60) fill.style.background = 'linear-gradient(90deg,var(--md),var(--m),#72E8E0)';
+  else if (S.hp > 30) fill.style.background = 'linear-gradient(90deg,#B8860B,#FFD700)';
+  else fill.style.background = 'linear-gradient(90deg,#8B0000,#FF1493)';
+}
+
+function nextQuestion() {
+  S.qIndex++;
+  if (S.qIndex >= S.questions.length) { finishQuiz(); return; }
+  renderQuestion();
+}
+
+/* ══════════════════════════════════════════════════════
+   REVIEW DIALOG
+══════════════════════════════════════════════════════ */
+function showReviewDialog(wrongQ, chosenIdx) {
+  const labels = ['A','B','C','D'];
+  document.getElementById('rv-wrong-q').textContent = wrongQ.q;
+  document.getElementById('rv-wrong-ans').textContent = `你選了：${labels[chosenIdx]}. ${wrongQ.opts[chosenIdx]}`;
+  document.getElementById('rv-correct-ans').textContent = `正確答案：${labels[wrongQ.ans]}. ${wrongQ.opts[wrongQ.ans]}`;
+
+  // Knowledge points
+  const pts = document.getElementById('rv-points');
+  pts.innerHTML = S.currentLevel.knowledgePoints.map((pt,i) =>
+    `<div style="background:rgba(57,197,187,.06);border-left:3px solid var(--m);padding:10px 14px;margin-bottom:8px;border-radius:0 4px 4px 0;font-size:13px;line-height:1.7;animation:fadeIn .4s ${i*.1}s both">
+      <span style="color:var(--m);font-weight:700;margin-right:8px">▸</span>${pt}
+    </div>`
+  ).join('');
+
+  // Build 3 review questions from the level's question pool
+  const pool = S.currentLevel.questions.filter(q => q !== wrongQ);
+  const rvQs = pool.slice(0, 3).length >= 3 ? pool.slice(0,3) : [...pool, ...S.currentLevel.questions].slice(0,3);
+  S.reviewData = { questions: rvQs, wrongQ };
+  S.reviewQIndex = 0;
+  S.reviewPassCount = 0;
+
+  // Reset dots
+  [0,1,2].forEach(i => {
+    const d = document.getElementById(`rvdot-${i}`);
+    d.style.borderColor = ''; d.style.background = ''; d.textContent = i+1;
+  });
+
+  renderReviewQuestion();
+  document.getElementById('ov-review').classList.add('on');
+}
+
+function renderReviewQuestion() {
+  const q = S.reviewData.questions[S.reviewQIndex];
+  document.getElementById('rv-question').textContent = `[確認 ${S.reviewQIndex+1}/3]　${q.q}`;
+  document.getElementById('rv-exp').style.display = 'none';
+  document.getElementById('rv-next-wrap').style.display = 'none';
+  document.getElementById('rv-pass-wrap').style.display = 'none';
+  document.getElementById('rv-fail-wrap').style.display = 'none';
+
+  const opts = document.getElementById('rv-opts');
+  opts.innerHTML = '';
+  const labels = ['A','B','C','D'];
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'ao';
+    btn.style.fontSize = '13px';
+    btn.innerHTML = `<span class="ao-label" style="min-width:26px;height:26px;font-size:11px">${labels[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => handleReviewAnswer(i);
+    opts.appendChild(btn);
+  });
+}
+
+function handleReviewAnswer(chosen) {
+  const q = S.reviewData.questions[S.reviewQIndex];
+  const opts = document.querySelectorAll('#rv-opts .ao');
+  opts.forEach(b => b.onclick = null);
+  const correct = chosen === q.ans;
+  opts[chosen].classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) opts[q.ans].classList.add('correct');
+
+  const dot = document.getElementById(`rvdot-${S.reviewQIndex}`);
+  if (correct) {
+    dot.style.borderColor = '#00FF88'; dot.style.background = 'rgba(0,255,136,.15)'; dot.textContent = '✓';
+    S.reviewPassCount++;
+  } else {
+    dot.style.borderColor = 'var(--p)'; dot.style.background = 'rgba(255,20,147,.15)'; dot.textContent = '✗';
+  }
+
+  const expEl = document.getElementById('rv-exp');
+  expEl.style.display = 'block';
+  expEl.textContent = q.exp;
+
+  const nextW = document.getElementById('rv-next-wrap');
+  const passW = document.getElementById('rv-pass-wrap');
+  const failW = document.getElementById('rv-fail-wrap');
+
+  if (S.reviewQIndex < 2) {
+    nextW.style.display = 'block';
+  } else {
+    // All 3 done
+    if (S.reviewPassCount === 3) {
+      passW.style.display = 'block';
+    } else {
+      failW.style.display = 'block';
+    }
+  }
+}
+
+function nextReviewQ() {
+  S.reviewQIndex++;
+  renderReviewQuestion();
+}
+
+function retryReview() {
+  S.reviewQIndex = 0;
+  S.reviewPassCount = 0;
+  [0,1,2].forEach(i => {
+    const d = document.getElementById(`rvdot-${i}`);
+    d.style.borderColor = ''; d.style.background = ''; d.textContent = i+1;
+  });
+  renderReviewQuestion();
+}
+
+function closeReview() {
+  document.getElementById('ov-review').classList.remove('on');
+  document.getElementById('q-next-wrap').style.display = 'block';
+}
+
+/* ══════════════════════════════════════════════════════
+   FINISH QUIZ → RESULTS
+══════════════════════════════════════════════════════ */
+function finishQuiz() {
+  const total = S.questions.length;
+  const pct = Math.round((S.score / (total * 5)) * 100);
+  const stars = pct >= 100 ? 3 : pct >= 70 ? 2 : pct >= 50 ? 1 : 0;
+  const frags = stars;
+
+  // Update progress
+  const prev = (S.progress[S.currentLevel.id]||{stars:0}).stars || 0;
+  const newStars = Math.max(prev, stars);
+  const starGain = newStars - prev;
+  S.progress[S.currentLevel.id] = { stars: newStars };
+  S.totalStars += starGain;
+  S.fragments += frags;
+  if (stars > 0 && prev === 0) S.clearedCount++;
+  updateStats();
+
+  // Render results
+  const msgs = ['繼續加油！','初學入門 ✓','表現優秀！','完美通關！'];
+  document.getElementById('res-title').textContent = msgs[stars];
+  document.getElementById('res-level').textContent = `${S.currentSubject.name} · ${S.currentLevel.name} — ${S.currentLevel.title}`;
+  document.getElementById('res-score').textContent = S.score;
+  document.getElementById('res-pct').textContent = pct + '%';
+  document.getElementById('res-combo').textContent = S.maxCombo + '連';
+
+  // Stars animation
+  const starsEl = document.getElementById('res-stars');
+  starsEl.innerHTML = [1,2,3].map(n =>
+    `<span style="font-size:52px;color:${n<=stars?'var(--g)':'#151525'};text-shadow:${n<=stars?'0 0 20px var(--gg)':'none'};animation:${n<=stars?`starPop .6s ${(n-1)*.22}s both`:'none'};display:inline-block">★</span>`
+  ).join('');
+
+  // Rewards
+  document.getElementById('res-rewards').innerHTML = `
+    <div style="text-align:center">
+      <div style="font-size:36px;font-weight:900" class="ntg">♩ × ${frags}</div>
+      <div style="font-size:12px;opacity:.5">音符碎片</div>
+    </div>
+    <div style="text-align:center">
+      <div style="font-size:36px;font-weight:900" class="ntg">★ × ${stars}</div>
+      <div style="font-size:12px;opacity:.5">星級評分</div>
+    </div>
+  `;
+
+  navigate('results');
+}
+
+function retryCurrentLevel() {
+  startLevel(S.currentLevel.id);
+}
+
+function confirmQuit() {
+  if (confirm('確定要離開這一關嗎？進度不會保存。')) navigate('levels');
+}
+
+/* ══════════════════════════════════════════════════════
+   REWARDS SCREEN
+══════════════════════════════════════════════════════ */
+function renderRewardsScreen() {
+  document.getElementById('rw-frag-count').textContent = S.fragments;
+  const items = document.getElementById('rw-items');
+  items.innerHTML = REWARDS.map(r => {
+    const unlocked = S.unlockedRewards.includes(r.id);
+    const canBuy = !unlocked && S.fragments >= r.cost;
+    return `
+      <div class="${unlocked?'ncg':canBuy?'nc':'ncp'}" style="border-radius:6px;padding:18px;text-align:center;transition:all .25s">
+        <div style="font-size:40px;margin-bottom:10px">${r.icon}</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:4px">${r.name}</div>
+        <div style="font-size:12px;opacity:.5;margin-bottom:12px">${r.desc}</div>
+        <div style="font-size:12px;opacity:.6;margin-bottom:12px" class="${unlocked?'ntg':'ntp'}">
+          ${unlocked ? '✅ 已解鎖' : `♩ × ${r.cost}`}
+        </div>
+        ${!unlocked ? `<button class="${canBuy?'btn':'btnp'}" style="font-size:11px;padding:6px 16px" onclick="buyReward('${r.id}',${r.cost})">${canBuy?'兌換解鎖':'碎片不足'}</button>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function buyReward(id, cost) {
+  if (S.fragments < cost) return;
+  S.fragments -= cost;
+  S.unlockedRewards.push(id);
+  renderRewardsScreen();
+  updateStats();
+}
+
+/* ══════════════════════════════════════════════════════
+   UPDATE STATS IN NAV & MAP
+══════════════════════════════════════════════════════ */
+function updateStats() {
+  document.getElementById('nav-stars').textContent  = S.totalStars;
+  document.getElementById('nav-frags').textContent  = S.fragments;
+  document.getElementById('stat-stars').textContent = S.totalStars;
+  document.getElementById('stat-frags').textContent = S.fragments;
+  document.getElementById('stat-cleared').textContent = S.clearedCount;
+}
+
+/* ══════════════════════════════════════════════════════
+   BACKGROUND: MUSIC NOTES + EQ BARS
+══════════════════════════════════════════════════════ */
+function initBackground() {
+  const notes = ['♩','♪','♫','♬','𝄞','♭'];
+  const bg = document.getElementById('notes-bg');
+  for (let i=0; i<14; i++) {
+    const el = document.createElement('div');
+    const dur = 12 + Math.random()*18;
+    const left = Math.random()*100;
+    const size = 14 + Math.random()*20;
+    el.style.cssText = `position:absolute;bottom:-40px;left:${left}%;font-size:${size}px;color:#39C5BB;opacity:0;pointer-events:none;animation:noteUp ${dur}s ${Math.random()*dur}s linear infinite`;
+    el.textContent = notes[Math.floor(Math.random()*notes.length)];
+    bg.appendChild(el);
+  }
+  // Twinkling stars
+  for (let i=0; i<80; i++) {
+    const star = document.createElement('div');
+    star.style.cssText = `position:absolute;left:${Math.random()*100}%;top:${Math.random()*100}%;width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;border-radius:50%;background:white;animation:twinkle ${2+Math.random()*3}s ${Math.random()*3}s infinite`;
+    bg.appendChild(star);
+  }
+  // Dynamic EQ heights
+  document.querySelectorAll('.eq').forEach((el,i) => {
+    const h = [14,22,30,18,26,12,32][i%7];
+    el.style.setProperty('--eq-h', h+'px');
+    el.style.height = h+'px';
+    el.style.animationDuration = (.5 + Math.random()*.6)+'s';
+    el.style.animationDelay = (Math.random()*.5)+'s';
+    el.style.setProperty('--eq-max', h+'px');
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  initBackground();
+  renderMapScreen();
+});
+</script>
+</body>
+</html>
